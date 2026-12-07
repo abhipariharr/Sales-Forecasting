@@ -39,22 +39,33 @@ The project uses a raw, intentionally uncleaned retail sales dataset.
 
 ## Work Completed So Far
 
-### 1. Initial data inspection
+### 1. Data understanding and initial audit
 
-- Loaded the CSV into a Pandas DataFrame.
-- Inspected column names, shape, data types, and descriptive statistics.
-- Confirmed the DataFrame shape as **(8,796, 12)**.
-- Reviewed missing-value counts for selected columns.
+Completed in `notebooks/01_data_understanding.ipynb`.
 
-### 2. Missing-value observations
+- Loaded the raw CSV into a Pandas DataFrame.
+- Confirmed the raw DataFrame shape: **(8,796, 12)**.
+- Inspected column names, data types, descriptive statistics, and missing values.
+- Identified columns stored as `object` that need further inspection: `date`, `units_sold`, `unit_price`, and `advertising_spend`. The ID and category columns are also stored as `object`, which may be appropriate for identifiers and labels.
 
-| Column | Non-missing count | Missing count |
+### 2. Missing-value audit
+
+| Column | Missing count | Missing percentage |
 |---|---:|---:|
-| `category` | 8,691 | 105 |
-| `discount_pct` | 8,726 | 70 |
-| `stock_on_hand` | 8,744 | 52 |
+| `category` | 105 | 1.193724% |
+| `advertising_spend` | 88 | 1.000455% |
+| `units_sold` | 80 | 0.909504% |
+| `discount_pct` | 70 | 0.795816% |
+| `stock_on_hand` | 52 | 0.591178% |
+| `unit_price` | 52 | 0.591178% |
+| `date` | 17 | 0.193270% |
+| `store_id` | 0 | 0% |
+| `product_id` | 0 | 0% |
+| `promotion` | 0 | 0% |
+| `holiday` | 0 | 0% |
+| `revenue` | 0 | 0% |
 
-These are the missing-value counts observed so far; the remaining columns still need to be checked and documented systematically.
+No missing values have been filled at this stage.
 
 ### 3. `discount_pct` investigation
 
@@ -114,19 +125,30 @@ Of the **70** missing `discount_pct` values:
 
 One of the 12 displayed records with `promotion = 1` and a missing discount (DataFrame index **2319**) also has a missing `units_sold` value. This is an observation about that inspected subset, not a complete missing-value audit of `units_sold`.
 
+### 5. Duplicate-record investigation
+
+- `df.duplicated().sum()` identified **24 duplicate occurrences** (the repeated copies, excluding their first occurrences).
+- `df[df.duplicated(keep=False)]` displayed **48 rows** belonging to duplicate pairs.
+- The duplicate pairs were identical across all **12 columns**, including `date`, `store_id`, `product_id`, and the remaining sales fields.
+- Grouping by `date`, `store_id`, and `product_id` produced **8,755 combinations**, of which **24 combinations** occurred more than once; the maximum occurrence count was **2**.
+- The grouping excludes rows with missing values in any of its grouping columns. The dataset has 17 missing `date` values, which accounts for the difference between the grouped row total (8,779) and the full dataset row count (8,796), assuming the ID columns have no missing values as shown in the audit.
+
+The 24 exact duplicate pairs have been identified for consideration during data cleaning. **No rows have been deleted.**
+
 ## Current Project Status
 
 - [x] Load the raw dataset into Pandas.
 - [x] Inspect dataset dimensions and column names.
-- [x] Review descriptive statistics for selected numerical columns.
-- [x] Identify missing values in selected columns.
+- [x] Inspect data types across all columns.
+- [x] Complete missing-value count and percentage audit for all columns.
 - [x] Investigate the `discount_pct` distribution and skewness.
 - [x] Inspect discount frequencies and potential out-of-range values.
 - [x] Explore the relationship between `promotion` and `discount_pct`.
-- [ ] Complete missing-value audit for every column.
+- [x] Identify and inspect exact duplicate records.
+- [ ] Investigate object columns and validate data types.
 - [ ] Investigate and decide how to handle missing values.
 - [ ] Validate and handle inconsistent or out-of-range values.
-- [ ] Check duplicates and date consistency.
+- [ ] Remove exact duplicates if confirmed appropriate during cleaning.
 - [ ] Complete exploratory data analysis (EDA).
 - [ ] Perform feature engineering and prepare forecasting targets/features.
 - [ ] Split data appropriately for time-based forecasting.
@@ -136,7 +158,7 @@ One of the 12 displayed records with `promotion = 1` and a missing discount (Dat
 
 ## Important Data-Cleaning Note
 
-No missing values have been filled and no rows have been deleted as part of the work documented here. The figures above describe the raw dataset and the investigations completed so far. Cleaning decisions will be recorded only after they are tested and justified by the data and business context.
+No missing values have been filled, no duplicate rows have been deleted, and no data types or suspicious values have been changed as part of the work documented here. The figures above describe the raw dataset and the investigations completed so far. Cleaning decisions will be recorded only after they are tested and justified by the data and business context.
 
 ## Planned Workflow
 
@@ -154,4 +176,4 @@ Develop an end-to-end sales forecasting system that uses historical retail data 
 
 ## Status
 
-🚧 In progress — data understanding and initial data-quality investigation.
+🚧 In progress — initial data understanding and audit completed; data cleaning is next.
