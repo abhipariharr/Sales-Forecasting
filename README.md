@@ -133,7 +133,27 @@ One of the 12 displayed records with `promotion = 1` and a missing discount (Dat
 - Grouping by `date`, `store_id`, and `product_id` produced **8,755 combinations**, of which **24 combinations** occurred more than once; the maximum occurrence count was **2**.
 - The grouping excludes rows with missing values in any of its grouping columns. The dataset has 17 missing `date` values, which accounts for the difference between the grouped row total (8,779) and the full dataset row count (8,796), assuming the ID columns have no missing values as shown in the audit.
 
-The 24 exact duplicate pairs have been identified for consideration during data cleaning. **No rows have been deleted.**
+The 24 exact duplicate pairs were confirmed as exact duplicates and removed in the data-cleaning notebook. The working DataFrame was reduced from **8,796** to **8,772 rows** (12 columns).
+
+### 6. Data cleaning progress — `units_sold`
+
+Work started in `notebooks/02_data_cleaning.ipynb`. The following checks and changes have been completed or identified so far:
+
+- Confirmed and removed **24 exact duplicate occurrences**; the working DataFrame now contains **8,772 rows and 12 columns**.
+- Investigated `units_sold`, which was initially stored as `object` rather than a numeric type.
+- Found **4** text entries containing `twenty`; these were replaced with the numeric value `20` in the working DataFrame and verified (no `twenty` entries remained; four numeric `20` values were present).
+- Found **8** entries containing the text `unknown`. These have **not** been imputed or otherwise changed.
+- The original missing-value audit identified **80** missing `units_sold` values. These have **not** been imputed yet.
+- Identified **8 negative `units_sold` records**. Their meaning is unresolved; they may represent returns or data errors, and the dataset has no confirmed return indicator. They have **not** been removed or replaced.
+- No decimal-valued numeric quantities were found in the check performed.
+- Exploratory statistics calculated after coercing non-numeric values to missing and excluding missing values were: mean **51.7047**, median **46**, mode **28**, and skewness **0.6857**. These are preliminary statistics and include the 8 negative quantities; they are not yet the basis for an imputation decision.
+- The 8 negative records were distributed across products as follows: P104 (5), P101 (2), and P102 (1). By store: S003 (4), S001 (2), S002 (1), and `s001` (1). The `S001`/`s001` capitalization difference is a potential identifier inconsistency to investigate. The records were observed on different dates.
+
+No imputation decision has been made for `units_sold`. The negative values, `unknown` entries, and original missing values remain under investigation.
+
+### 7. `discount_pct` — investigation still in progress
+
+The relationship between `promotion` and `discount_pct` and the distribution of missing discounts have been examined, but no missing discount values have been filled. The next cleaning task is to inspect the **58** missing discounts where `promotion = 0` and the **12** missing discounts where `promotion = 1` separately. The promotion flag is informative but does not uniquely determine the missing discount.
 
 ## Current Project Status
 
@@ -144,11 +164,13 @@ The 24 exact duplicate pairs have been identified for consideration during data 
 - [x] Investigate the `discount_pct` distribution and skewness.
 - [x] Inspect discount frequencies and potential out-of-range values.
 - [x] Explore the relationship between `promotion` and `discount_pct`.
-- [x] Identify and inspect exact duplicate records.
-- [ ] Investigate object columns and validate data types.
-- [ ] Investigate and decide how to handle missing values.
+- [x] Identify, inspect, and remove 24 exact duplicate occurrences in the working DataFrame.
+- [x] Investigate `units_sold` text values and replace the four unambiguous `twenty` entries with 20.
+- [ ] Complete the `units_sold` investigation, including negative values, `unknown`, missing values, and final type conversion.
+- [ ] Complete the `discount_pct` missing-value investigation and decide on justified imputation.
+- [ ] Investigate remaining object columns and validate data types.
+- [ ] Investigate and decide how to handle remaining missing values.
 - [ ] Validate and handle inconsistent or out-of-range values.
-- [ ] Remove exact duplicates if confirmed appropriate during cleaning.
 - [ ] Complete exploratory data analysis (EDA).
 - [ ] Perform feature engineering and prepare forecasting targets/features.
 - [ ] Split data appropriately for time-based forecasting.
@@ -158,7 +180,7 @@ The 24 exact duplicate pairs have been identified for consideration during data 
 
 ## Important Data-Cleaning Note
 
-No missing values have been filled, no duplicate rows have been deleted, and no data types or suspicious values have been changed as part of the work documented here. The figures above describe the raw dataset and the investigations completed so far. Cleaning decisions will be recorded only after they are tested and justified by the data and business context.
+No missing values have been imputed. The 24 exact duplicate occurrences have been removed from the working DataFrame, and the four `twenty` text entries in `units_sold` have been converted to numeric 20. Other suspicious values, including negative quantities and `unknown` entries, remain unresolved. Raw-dataset audit figures are distinguished from the working DataFrame cleaning steps above. Further cleaning decisions will be recorded only after they are tested and justified by the data and business context.
 
 ## Planned Workflow
 
@@ -176,4 +198,4 @@ Develop an end-to-end sales forecasting system that uses historical retail data 
 
 ## Status
 
-🚧 In progress — initial data understanding and audit completed; data cleaning is next.
+🚧 In progress — initial data understanding completed; duplicate removal and initial `units_sold` investigation completed; `discount_pct` and remaining data-quality issues are still under investigation.
