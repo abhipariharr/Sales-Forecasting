@@ -151,9 +151,27 @@ Work started in `notebooks/02_data_cleaning.ipynb`. The following checks and cha
 
 No imputation decision has been made for `units_sold`. The negative values, `unknown` entries, and original missing values remain under investigation.
 
-### 7. `discount_pct` — investigation still in progress
+### 7. `discount_pct` — missing-value pattern investigation
 
-The relationship between `promotion` and `discount_pct` and the distribution of missing discounts have been examined, but no missing discount values have been filled. The next cleaning task is to inspect the **58** missing discounts where `promotion = 0` and the **12** missing discounts where `promotion = 1` separately. The promotion flag is informative but does not uniquely determine the missing discount.
+The missing discounts were separated by promotion status and inspected individually:
+
+| Promotion status | Missing `discount_pct` values |
+|---|---:|
+| 0 (inactive) | 58 |
+| 1 (active) | 12 |
+| **Total** | **70** |
+
+The 12 missing values among promoted records were further compared across category, product, and store. Because category and store labels use inconsistent capitalization, a temporary analysis copy was created and those labels were standardized with `strip()` and `upper()` for grouping. The original DataFrame was not modified by this normalization.
+
+| Grouping field (promoted records) | Group with highest missing rate | Missing / total | Missing rate |
+|---|---|---:|---:|
+| Normalized category | SNACKS | 5 / 363 | 1.377410% |
+| Product | P102 | 5 / 365 | 1.369863% |
+| Normalized store | S001 | 5 / 470 | 1.063830% |
+
+These are descriptive patterns in the inspected data, not proof of why the values are missing. The `promotion` flag also does not uniquely determine the discount: among promoted records with a known discount, 43.290960% have a 0% discount, while other records have discounts of 5%, 10%, 15%, or 20% (with one -10% anomaly).
+
+**Decision so far:** no missing `discount_pct` values have been imputed. The 58 missing values for inactive promotions and the 12 missing values for active promotions remain unresolved pending further validation and a justified cleaning decision. The unusual values -10%, 110%, and 150% also remain unchanged.
 
 ## Current Project Status
 
@@ -167,7 +185,8 @@ The relationship between `promotion` and `discount_pct` and the distribution of 
 - [x] Identify, inspect, and remove 24 exact duplicate occurrences in the working DataFrame.
 - [x] Investigate `units_sold` text values and replace the four unambiguous `twenty` entries with 20.
 - [ ] Complete the `units_sold` investigation, including negative values, `unknown`, missing values, and final type conversion.
-- [ ] Complete the `discount_pct` missing-value investigation and decide on justified imputation.
+- [x] Inspect the 58 missing discounts for inactive promotions and the 12 missing discounts for active promotions; compare promoted-record missingness by normalized category, product, and store.
+- [ ] Decide whether and how to impute the 70 missing `discount_pct` values, using further validation and business context.
 - [ ] Investigate remaining object columns and validate data types.
 - [ ] Investigate and decide how to handle remaining missing values.
 - [ ] Validate and handle inconsistent or out-of-range values.
@@ -198,4 +217,4 @@ Develop an end-to-end sales forecasting system that uses historical retail data 
 
 ## Status
 
-🚧 In progress — initial data understanding completed; duplicate removal and initial `units_sold` investigation completed; `discount_pct` and remaining data-quality issues are still under investigation.
+🚧 In progress — initial data audit, exact-duplicate investigation, and the first round of `discount_pct` missingness analysis are documented. Duplicate removal and the initial `units_sold` checks were performed in the cleaning workflow. No missing values have been imputed. Date parsing, remaining column-level investigations, and final cleaning decisions are still pending.
