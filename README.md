@@ -47,7 +47,7 @@ The project uses an intentionally uncleaned retail sales dataset.
 |---|---|
 | Original rows | 8,796 |
 | Columns | 12 |
-| Date range | January 2024–December 2025 (as represented in the source data) |
+| Date range | January 2024–December 2025 |
 | Stores | S001–S003 |
 | Products | P101–P104 |
 | Categories | Beverages, Snacks, Personal Care, Household |
@@ -65,8 +65,7 @@ Completed in `notebooks/01_data_understanding.ipynb`.
 - Loaded the raw CSV and confirmed its original shape: **8,796 rows × 12 columns**.
 - Inspected column names, data types, descriptive statistics, and missing-value counts.
 - Identified mixed or unexpected values in `date`, `units_sold`, `unit_price`, and `advertising_spend`.
-- Investigated `discount_pct`, which had strong right skew (skewness approximately **10.97**).
-- Identified unusual discount values of **-10, 110, and 150**. These were not changed during cleaning.
+- Investigated `discount_pct`, including its skewed distribution and unusual values **-10, 110, and 150**.
 - Compared `promotion` with `discount_pct`; promotion status did not uniquely determine the discount value.
 
 ### 2. Data Cleaning
@@ -85,6 +84,7 @@ Main cleaning work completed in `notebooks/02_data_cleaning.ipynb`.
 - Checked `revenue`; it was already `float64` and had no missing values.
 - Retained the 8 negative `units_sold` values because their meaning was not confirmed. They may represent returns or data errors.
 - Left unusual discount values unchanged.
+- Standardized capitalization and whitespace in `store_id`, `product_id`, and `category`.
 
 ### Imputation values used
 
@@ -109,18 +109,47 @@ The final checks in the notebook reported:
 
 **Row-count reconciliation note:** The reported final shape of 8,779 rows does not reconcile with the original 8,796 rows if all 24 exact duplicate occurrences and 17 missing-date rows were both removed (that arithmetic would produce 8,755 rows). The final shape above is recorded as observed in the notebook; the discrepancy can be checked later if exact row-level reconciliation becomes important.
 
+### 3. Exploratory Data Analysis (In Progress)
+
+Work is being completed in `notebooks/03_exploratory_data_analysis.ipynb`. The cleaned dataset was loaded with **8,779 rows × 12 columns**.
+
+#### Completed EDA work
+
+- Inspected the cleaned dataset and its descriptive statistics.
+- Checked unique values in categorical columns.
+- Visualized distributions for `revenue`, `units_sold`, `unit_price`, `discount_pct`, and `advertising_spend`.
+- Calculated skewness for the five numerical columns.
+
+#### Numerical distribution findings
+
+| Column | Skewness | Current observation |
+|---|---:|---|
+| `revenue` | 0.87299 | Right-skewed; observations are concentrated more toward the lower-to-middle range, with a tail toward higher revenue. |
+| `units_sold` | 0.69214 | Right-skewed; a smaller number of records have higher quantities sold. |
+| `unit_price` | 61.14288 | Extremely right-skewed; the unusually high value around 9,999 stretches the histogram and compresses most observations near the lower end. |
+| `discount_pct` | 11.00434 | Extremely right-skewed; most observations are at or near 0, with unusual values including 110 and 150. |
+| `advertising_spend` | 0.056995 | Approximately symmetrical; the histogram's highest frequency appears around 500. |
+
+These are exploratory observations only. Potential outliers and unusual values have not been changed as part of EDA.
+
+#### Remaining EDA work
+
+- [x] Inspect cleaned dataset and descriptive statistics.
+- [x] Check unique values in categorical columns.
+- [x] Visualize numerical distributions.
+- [x] Calculate numerical skewness.
+- [x] Check the dataset date range: **2024-01-01 to 2025-12-31**.
+- [ ] Aggregate and analyze monthly revenue.
+- [ ] Visualize monthly revenue trends and examine possible seasonal patterns.
+- [ ] Analyze revenue by product, category, and store.
+- [ ] Explore relationships between revenue and other variables, including discounts, advertising spend, units sold, and promotions.
+- [ ] Use visualizations such as boxplots to identify potential outliers.
+- [ ] Summarize EDA findings and identify useful forecasting features.
+
 ## Current Project Status
 
-- [x] Load and understand the raw dataset.
-- [x] Inspect dataset dimensions, columns, and data types.
-- [x] Audit missing values.
-- [x] Investigate `discount_pct` distribution and unusual values.
-- [x] Examine the relationship between `promotion` and `discount_pct`.
-- [x] Identify and remove exact duplicate records in the cleaning workflow.
-- [x] Investigate and convert text values in `units_sold`.
-- [x] Handle missing values in the working dataset.
-- [x] Convert the date column to datetime.
-- [x] Verify final data types and missing-value counts.
+- [x] Data understanding.
+- [x] Main data-cleaning workflow.
 - [ ] Complete exploratory data analysis (EDA).
 - [ ] Perform feature engineering.
 - [ ] Prepare a time-aware training and testing split.
@@ -145,4 +174,4 @@ Develop an end-to-end sales forecasting workflow that uses historical retail dat
 
 ## Status
 
-**In progress** — data understanding and the main data-cleaning workflow are complete. The next stage is exploratory data analysis (EDA).
+**In progress** — data understanding and the main data-cleaning workflow are complete. Exploratory data analysis is underway; numerical distribution analysis has been completed, and time-series analysis is the next EDA task.
